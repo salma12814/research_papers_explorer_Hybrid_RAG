@@ -1,0 +1,47 @@
+data:
+  raw_path: data/raw/arxiv-metadata-oai-snapshot.json
+  processed_dir: data/processed
+  categories: ["cs.CL"]        # un papier est gardé si au moins une de ses catégories y figure ("cs.*" accepté)
+  start_date: "2023-01-01"
+  end_date: null
+  max_papers: 20000            # échantillon reproductible (seed 42) si dépassé
+  sample_dev: 1000             # mode --dev pour itérer vite
+  seed: 42
+embeddings:
+  batch_size: 64
+  checkpoint_every: 2048       # papiers par fichier de checkpoint (reprise)
+  query_instruction: "Represent this sentence for searching relevant passages: "
+index:
+  dir: data/index              # data/index_dev en mode --dev
+retrieval:
+  top_k: 10
+  rrf_k: 60
+  candidates: 100              # résultats par retriever avant fusion
+  rag_top_k: 5                 # papiers retenus après la fusion RRF pour le contexte du RAG
+ui:
+  conversations_dir: data/conversations   # historique des conversations du Chat
+compare:                       # comparaison des papiers cités (page Chat)
+  max_papers: 5                # papiers cités comparés (au plus rag_top_k)
+  cache_dir: data/cache/compare
+  pdf_chars: 3000              # extrait PDF max par papier
+llm:
+  timeout: 300                 # généreux pour les modèles locaux sur CPU (Ollama)
+  max_retries: 4
+  backoff_seconds: 2.0
+  temperature: 0.0
+  max_tokens: 2048
+  max_parse_retries: 2         # nouvel essai si le JSON est invalide
+  json_mode: true
+  cache_dir: data/cache/llm
+pdfs:
+  max_pdfs: 300
+  delay_seconds: 3             # respecter les serveurs arXiv
+  dir: data/pdfs
+  chunk_chars: 1500
+  chunk_overlap: 200
+  demo_queries:
+    - retrieval-augmented generation
+    - LLM agents tool use
+    - machine translation low-resource
+    - hallucination detection
+    - question answering SQuAD
